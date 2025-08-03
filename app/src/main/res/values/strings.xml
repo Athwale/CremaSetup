@@ -1,5 +1,4 @@
 <resources>
     <string name="app_name">Provisioner</string>
-    <string name="initial_setup">Start</string>
-    <string name="first_boot">Starting system</string>
+    <string name="finishing_boot">Finishing boot…</string>
 </resources>

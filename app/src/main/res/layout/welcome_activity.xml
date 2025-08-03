@@ -8,18 +8,18 @@
     android:background="@color/white"
     tools:context=".WelcomeActivity">
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="239dp"
-        android:layout_height="71dp"
-        android:background="#000000"
-        android:text="@string/initial_setup"
-        android:textColor="@color/white"
-        android:textSize="30sp"
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="20sp"
+        android:textColor="@color/black"
         android:textStyle="bold"
+        android:text="@string/finishing_boot"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.5" />
 </androidx.constraintlayout.widget.ConstraintLayout>

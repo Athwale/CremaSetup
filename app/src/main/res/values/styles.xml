@@ -6,8 +6,4 @@
         <item name="android:windowBackground">@android:color/black</item>
     </style>
 
-    <style name="LauncherTheme" parent="android:Theme.DeviceDefault.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-    </style>
-
 </resources>
