@@ -110,6 +110,7 @@ public final class WelcomeActivity extends android.app.Activity implements
     public void do_provision() {
         // Finish device provisioning. This enables control buttons and normal operation.
         try {
+            // todo check correct category for each
             Settings.Global.putInt(getContentResolver(), "device_provisioned", 1);
             Settings.Secure.putInt(getContentResolver(), "user_setup_complete", 1);
             // Set default timeouts.
@@ -119,11 +120,24 @@ public final class WelcomeActivity extends android.app.Activity implements
             Settings.System.putInt(getContentResolver(), "bluetooth_off_timeout", 5);
             // Set some other stuff.
             Settings.System.putInt(getContentResolver(), "haptic_feedback_enabled", 1);
-            Settings.System.putInt(getContentResolver(), "location_global_kill_switch", 1);
-            Settings.System.putInt(getContentResolver(), "netstats_enabled", 0);
-            Settings.System.putInt(getContentResolver(), "usb_mass_storage_enabled", 0);
-            Settings.System.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
-            Settings.System.putInt(getContentResolver(), "speak_password", 0);
+            Settings.Global.putInt(getContentResolver(), "location_global_kill_switch", 1);
+            Settings.Global.putInt(getContentResolver(), "netstats_enabled", 0);
+            Settings.Global.putInt(getContentResolver(), "usb_mass_storage_enabled", 0);
+            Settings.Secure.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
+            Settings.Secure.putInt(getContentResolver(), "speak_password", 0);
+            // todo does this work?
+            Settings.System.putInt(getContentResolver(), "show_password", 0);////
+
+            Settings.Secure.putInt(getContentResolver(), "lock_screen_owner_info_enabled", 0);
+            Settings.Secure.putInt(getContentResolver(), "lock_screen_show_notifications", 0);
+
+            Settings.System.putString(getContentResolver(), "system_locales", "en-US");
+
+            //Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
+            //Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 0);
+            //Settings.Global.putInt(getContentResolver(), "development_settings_enabled", 0);
+
+            // todo provision automatically without a button.
 
             // Disable and kill setup wizard
             getPackageManager().setApplicationEnabledSetting(getPackageName(),
