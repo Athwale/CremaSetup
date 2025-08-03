@@ -1,4 +1,7 @@
 <resources>
     <string name="app_name">Provisioner</string>
     <string name="finishing_boot">Finishing boot…</string>
+    <string name="setup_complete">Setup complete</string>
+    <string name="copying_books_failed">Copying books failed</string>
+    <string name="provisioning">Provisioning…</string>
 </resources>

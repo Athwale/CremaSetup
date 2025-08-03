@@ -1,8 +1,14 @@
 package com.android.provision;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.View;
 import android.view.Window;
@@ -21,11 +27,46 @@ import java.util.Objects;
 
 public final class WelcomeActivity extends android.app.Activity {
 
+    public static final String ACTION_INITIAL_WAIT_COMPLETE = "provisioning_task_complete";
+    public static final String ACTION_POST_WAIT_COMPLETE = "wait_task_complete";
     private String start_code = null;
+    private Handler handler = null;
+    private Runnable initialDelayedTask = null;
+    private Runnable postDelayedTask = null;
+
+    private final BroadcastReceiver taskCompleteReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (ACTION_INITIAL_WAIT_COMPLETE.equals(intent.getAction())) {
+                copy_assets();
+                do_provision();
+                // Wait 5 seconds to finish.
+                handler.postDelayed(postDelayedTask, 5000);
+            }
+
+            if (ACTION_POST_WAIT_COMPLETE.equals(intent.getAction())) {
+                Toast.makeText(context, R.string.setup_complete, Toast.LENGTH_LONG).show();
+                // Disable and kill setup wizard
+                getPackageManager().setApplicationEnabledSetting(getPackageName(),
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED, 0);
+                finish();
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Hide buttons.
+        View decorView = getWindow().getDecorView();
+        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+        decorView.setSystemUiVisibility(uiOptions);
+
+        // Hide status bar.
+        requestWindowFeature(Window.FEATURE_NO_TITLE);
+        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
+                WindowManager.LayoutParams.FLAG_FULLSCREEN);
 
         // Read activity start code.
         BufferedReader reader;
@@ -43,15 +84,16 @@ public final class WelcomeActivity extends android.app.Activity {
             finish();
         }
 
-        // Hide buttons.
-        View decorView = getWindow().getDecorView();
-        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
-        decorView.setSystemUiVisibility(uiOptions);
+        handler = new Handler(Looper.getMainLooper());
 
-        // Hide status bar.
-        requestWindowFeature(Window.FEATURE_NO_TITLE);
-        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
-                WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        initialDelayedTask = () -> {
+            Intent completionIntent = new Intent(ACTION_INITIAL_WAIT_COMPLETE);
+            sendBroadcast(completionIntent);
+        };
+        postDelayedTask = () -> {
+            Intent completionIntent = new Intent(ACTION_POST_WAIT_COMPLETE);
+            sendBroadcast(completionIntent);
+        };
 
         setContentView(R.layout.welcome_activity);
     }
@@ -59,15 +101,19 @@ public final class WelcomeActivity extends android.app.Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        this.do_provision();
-        // todo This does not manage to finish.
-        this.copy_assets();
-        this.finish();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ACTION_INITIAL_WAIT_COMPLETE);
+        filter.addAction(ACTION_POST_WAIT_COMPLETE);
+        registerReceiver(taskCompleteReceiver, filter, RECEIVER_EXPORTED);
+
+        // Wait 10 seconds before doing the actual provisioning actions.
+        handler.postDelayed(initialDelayedTask, 10000);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        unregisterReceiver(taskCompleteReceiver);
     }
 
     @Override
@@ -88,7 +134,11 @@ public final class WelcomeActivity extends android.app.Activity {
                     InputStream in = assetManager.open(filename);
                     OutputStream out = new FileOutputStream(out_file);
 
-                    copy_file(in, out);
+                    byte[] buffer = new byte[1024];
+                    int read;
+                    while((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                    }
 
                     out.flush();
                     in.close();
@@ -99,21 +149,14 @@ public final class WelcomeActivity extends android.app.Activity {
                 }
             }
         } catch(IOException | NullPointerException e) {
-            Toast.makeText(this, "Copying books failed" + e,
+            Toast.makeText(this, getString(R.string.copying_books_failed) + e,
                     Toast.LENGTH_LONG).show();
-        }
-    }
-    private void copy_file(InputStream in, OutputStream out) throws IOException {
-        byte[] buffer = new byte[1024];
-        int read;
-        while((read = in.read(buffer)) != -1) {
-            out.write(buffer, 0, read);
         }
     }
 
     public void do_provision() {
-        // Finish device provisioning. This enables control buttons and normal operation.
         try {
+            // Finish device provisioning. This enables control buttons and normal operation.
             Settings.Global.putInt(getContentResolver(), "device_provisioned", 1);
             Settings.Secure.putInt(getContentResolver(), "user_setup_complete", 1);
             // Set default timeouts.
@@ -124,26 +167,21 @@ public final class WelcomeActivity extends android.app.Activity {
             // Set some other stuff.
             Settings.System.putInt(getContentResolver(), "haptic_feedback_enabled", 0);
             Settings.Global.putInt(getContentResolver(), "location_global_kill_switch", 1);
+            // Security
             Settings.Global.putInt(getContentResolver(), "netstats_enabled", 0);
             Settings.Global.putInt(getContentResolver(), "usb_mass_storage_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "speak_password", 0);
             Settings.System.putInt(getContentResolver(), "show_password", 0);
-
             Settings.Secure.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_owner_info_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_show_notifications", 0);
 
             Settings.System.putString(getContentResolver(), "system_locales", "en-US");
 
-            //Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
-            //Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 0);
-            //Settings.Global.putInt(getContentResolver(), "development_settings_enabled", 0);
-
-            // Disable and kill setup wizard
-            getPackageManager().setApplicationEnabledSetting(getPackageName(),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, 0);
+            // Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
+            // Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 0);
+            // Settings.Global.putInt(getContentResolver(), "development_settings_enabled", 0);
         } catch (Exception e) {
-            Toast.makeText(this, e.toString(), Toast.LENGTH_LONG).show();
             Toast.makeText(this, e.toString(), Toast.LENGTH_LONG).show();
         }
     }
