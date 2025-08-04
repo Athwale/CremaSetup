@@ -175,6 +175,8 @@ public final class WelcomeActivity extends android.app.Activity {
             Settings.Secure.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_owner_info_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_show_notifications", 0);
+            // deprecated
+            // Settings.Global.putInt(getContentResolver(), "require_password_to_decrypt", 1);
 
             Settings.System.putString(getContentResolver(), "system_locales", "en-US");
 
