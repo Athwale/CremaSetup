@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -35,6 +36,7 @@ public final class WelcomeActivity extends android.app.Activity {
     private Handler handler = null;
     private Runnable initialDelayedTask = null;
     private Runnable postDelayedTask = null;
+    private final int delay = 3000;
 
     private final BroadcastReceiver taskCompleteReceiver = new BroadcastReceiver() {
         @Override
@@ -42,8 +44,8 @@ public final class WelcomeActivity extends android.app.Activity {
             if (ACTION_INITIAL_WAIT_COMPLETE.equals(intent.getAction())) {
                 copy_assets();
                 do_provision();
-                // Wait 5 seconds to finish.
-                handler.postDelayed(postDelayedTask, 5000);
+                // Wait 5 seconds to finish then disable the apk.
+                handler.postDelayed(postDelayedTask, delay);
             }
 
             if (ACTION_POST_WAIT_COMPLETE.equals(intent.getAction())) {
@@ -108,8 +110,8 @@ public final class WelcomeActivity extends android.app.Activity {
         filter.addAction(ACTION_POST_WAIT_COMPLETE);
         registerReceiver(taskCompleteReceiver, filter, RECEIVER_EXPORTED);
 
-        // Wait 10 seconds before doing the actual provisioning actions.
-        handler.postDelayed(initialDelayedTask, 5000);
+        // Wait before doing the actual provisioning actions.
+        handler.postDelayed(initialDelayedTask, delay);
     }
 
     @Override
@@ -175,10 +177,8 @@ public final class WelcomeActivity extends android.app.Activity {
             Settings.Global.putInt(getContentResolver(), "obtain_paired_device_location", 0);
             Settings.Global.putInt(getContentResolver(), "smart_replies_enabled", 0);
             Settings.Global.putInt(getContentResolver(), "assisted_gps_enabled", 0);
-            // todo test this
             Settings.Global.putInt(getContentResolver(), "user_switcher_enabled", 0);
             Settings.Global.putString(getContentResolver(), "device_name", "Device");
-            // todo test these
             Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
             Settings.Global.putString(getContentResolver(), "private_dns_specifier", "1dot1dot1dot1.cloudflare-dns.com");
 
@@ -191,9 +191,8 @@ public final class WelcomeActivity extends android.app.Activity {
             Settings.System.putString(getContentResolver(), "system_locales", "en-US");
 
             // Secure:
-            // todo disable multiple users
-//          todo Generated on factory reset /data/system/users/0/settings_ssaid.xml
-//          todo android_id=y6ik39kdf0
+            // todo Generated on factory reset /data/system/users/0/settings_ssaid.xml
+            // todo android_id=y6ik39kdf0
             Settings.Secure.putInt(getContentResolver(), "speak_password", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_owner_info_enabled", 0);
@@ -207,7 +206,6 @@ public final class WelcomeActivity extends android.app.Activity {
             Settings.Secure.putInt(getContentResolver(), "notification_history_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "screensaver_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "sleep_timeout", 300000);
-            Settings.Secure.putString(getContentResolver(), "sysui_qs_tiles", "internet,flashlight,rotation,battery,reduce_brightness,location");
             Settings.Secure.putString(getContentResolver(), "default_input_method", "rkr.simplekeyboard.inputmethod/.latin.LatinIME");
             /*
              Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
