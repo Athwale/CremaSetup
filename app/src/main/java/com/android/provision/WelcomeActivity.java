@@ -26,6 +26,8 @@ import java.util.Objects;
 
 
 public final class WelcomeActivity extends android.app.Activity {
+    // TODO needs privapp-permissions-provision.xml placed in
+    //  /system/etc/permissions/privapp-permissions-provision.xml inside emulator.
 
     public static final String ACTION_INITIAL_WAIT_COMPLETE = "provisioning_task_complete";
     public static final String ACTION_POST_WAIT_COMPLETE = "wait_task_complete";
@@ -107,7 +109,7 @@ public final class WelcomeActivity extends android.app.Activity {
         registerReceiver(taskCompleteReceiver, filter, RECEIVER_EXPORTED);
 
         // Wait 10 seconds before doing the actual provisioning actions.
-        handler.postDelayed(initialDelayedTask, 10000);
+        handler.postDelayed(initialDelayedTask, 5000);
     }
 
     @Override
@@ -125,8 +127,9 @@ public final class WelcomeActivity extends android.app.Activity {
 
         try {
             String[] files = assetManager.list("");
-            File dow_dir = new File("/sdcard/Download/");
+            File dow_dir = new File(getString(R.string.sdcard_download));
 
+            assert files != null;
             for(String filename : files) {
                 if (filename.endsWith(".pdf")) {
                     File out_file = new File(dow_dir.getAbsolutePath(), filename);
@@ -159,30 +162,60 @@ public final class WelcomeActivity extends android.app.Activity {
             // Finish device provisioning. This enables control buttons and normal operation.
             Settings.Global.putInt(getContentResolver(), "device_provisioned", 1);
             Settings.Secure.putInt(getContentResolver(), "user_setup_complete", 1);
-            // Set default timeouts.
-            Settings.System.putInt(getContentResolver(), "screen_off_timeout", 600000);
+
+            // Global:
+            Settings.Global.putInt(getContentResolver(), "location_global_kill_switch", 1);
+            Settings.Global.putInt(getContentResolver(), "netstats_enabled", 0);
+            Settings.Global.putInt(getContentResolver(), "usb_mass_storage_enabled", 0);
+            Settings.Global.putInt(getContentResolver(), "add_users_when_locked", 0);
+            Settings.Global.putInt(getContentResolver(), "auto_wifi", 0);
+            Settings.Global.putInt(getContentResolver(), "cell_on", 0);
+            Settings.Global.putInt(getContentResolver(), "mobile_data", 0);
+            Settings.Global.putInt(getContentResolver(), "mobile_data_always_on", 0);
+            Settings.Global.putInt(getContentResolver(), "obtain_paired_device_location", 0);
+            Settings.Global.putInt(getContentResolver(), "smart_replies_enabled", 0);
+            Settings.Global.putInt(getContentResolver(), "assisted_gps_enabled", 0);
+            // todo test this
+            Settings.Global.putInt(getContentResolver(), "user_switcher_enabled", 0);
+            Settings.Global.putString(getContentResolver(), "device_name", "Device");
+            // todo test these
+            Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
+            Settings.Global.putString(getContentResolver(), "private_dns_specifier", "1dot1dot1dot1.cloudflare-dns.com");
+
+            // System:
+            Settings.System.putInt(getContentResolver(), "screen_off_timeout", 300000);
             Settings.System.putInt(getContentResolver(), "shutdown_timeout", 60);
             Settings.System.putInt(getContentResolver(), "wifi_off_timeout", 60);
             Settings.System.putInt(getContentResolver(), "bluetooth_off_timeout", 5);
-            // Set some other stuff.
-            Settings.System.putInt(getContentResolver(), "haptic_feedback_enabled", 0);
-            Settings.Global.putInt(getContentResolver(), "location_global_kill_switch", 1);
-            // Security
-            Settings.Global.putInt(getContentResolver(), "netstats_enabled", 0);
-            Settings.Global.putInt(getContentResolver(), "usb_mass_storage_enabled", 0);
-            Settings.Secure.putInt(getContentResolver(), "speak_password", 0);
             Settings.System.putInt(getContentResolver(), "show_password", 0);
+            Settings.System.putString(getContentResolver(), "system_locales", "en-US");
+
+            // Secure:
+            // todo disable multiple users
+//          todo Generated on factory reset /data/system/users/0/settings_ssaid.xml
+//          todo android_id=y6ik39kdf0
+            Settings.Secure.putInt(getContentResolver(), "speak_password", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_allow_private_notifications", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_owner_info_enabled", 0);
             Settings.Secure.putInt(getContentResolver(), "lock_screen_show_notifications", 0);
-            // deprecated
-            // Settings.Global.putInt(getContentResolver(), "require_password_to_decrypt", 1);
-
-            Settings.System.putString(getContentResolver(), "system_locales", "en-US");
-
-            // Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
-            // Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 0);
-            // Settings.Global.putInt(getContentResolver(), "development_settings_enabled", 0);
+            Settings.Secure.putInt(getContentResolver(), "ui_night_mode", 2);
+            Settings.Secure.putInt(getContentResolver(), "clock_seconds", 1);
+            Settings.Secure.putInt(getContentResolver(), "location_mode", 0);
+            Settings.Secure.putInt(getContentResolver(), "media_controls_lock_screen", 0);
+            Settings.Secure.putInt(getContentResolver(), "camera_extensions_fallback", 0);
+            Settings.Secure.putInt(getContentResolver(), "show_zen_settings_suggestion", 0);
+            Settings.Secure.putInt(getContentResolver(), "notification_history_enabled", 0);
+            Settings.Secure.putInt(getContentResolver(), "screensaver_enabled", 0);
+            Settings.Secure.putInt(getContentResolver(), "sleep_timeout", 300000);
+            Settings.Secure.putString(getContentResolver(), "sysui_qs_tiles", "internet,flashlight,rotation,battery,reduce_brightness,location");
+            Settings.Secure.putString(getContentResolver(), "default_input_method", "rkr.simplekeyboard.inputmethod/.latin.LatinIME");
+            /*
+             Settings.Global.putInt(getContentResolver(), "adb_enabled", 0);
+             Settings.Global.putInt(getContentResolver(), "adb_wifi_enabled", 0);
+             Settings.Global.putInt(getContentResolver(), "development_settings_enabled", 0);
+             Deprecated:
+             Settings.Global.putInt(getContentResolver(), "require_password_to_decrypt", 1);
+            */
         } catch (Exception e) {
             Toast.makeText(this, e.toString(), Toast.LENGTH_LONG).show();
         }

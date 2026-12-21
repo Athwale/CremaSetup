@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:versionName="11"
+    android:versionName="15"
     package="com.android.provision">
     <uses-sdk
-        android:minSdkVersion="30"
-        android:targetSdkVersion="33"/>
-    <original-package android:name="com.android.provision"/>
+        android:minSdkVersion="34"
+        android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION"/>
@@ -17,7 +16,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        tools:targetApi="31"
+        tools:targetApi="34"
         android:theme="@style/AppTheme">
 
         <activity

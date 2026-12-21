@@ -7,7 +7,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.android.provisioner"
+        applicationId "com.android.provision"
         minSdk 30
         targetSdk 36
         versionCode 1

@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Provisioner</string>
-    <string name="finishing_boot">Finishing boot…</string>
+    <string name="app_name">Provision</string>
+    <string name="finishing_boot">Setup…</string>
     <string name="setup_complete">Setup complete</string>
     <string name="copying_books_failed">Copying books failed</string>
-    <string name="provisioning">Provisioning…</string>
+    <string name="sdcard_download">/sdcard/Download/</string>
 </resources>
