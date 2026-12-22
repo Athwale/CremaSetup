@@ -184,6 +184,7 @@ public final class WelcomeActivity extends android.app.Activity {
 
             // System:
             Settings.System.putInt(getContentResolver(), "screen_off_timeout", 300000);
+            // Does not work
             Settings.System.putInt(getContentResolver(), "shutdown_timeout", 60);
             Settings.System.putInt(getContentResolver(), "wifi_off_timeout", 60);
             Settings.System.putInt(getContentResolver(), "bluetooth_off_timeout", 5);
