@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -133,7 +132,7 @@ public final class WelcomeActivity extends android.app.Activity {
 
             assert files != null;
             for(String filename : files) {
-                if (filename.endsWith(".pdf")) {
+                if (filename.endsWith(".pdf") || filename.endsWith(".epub")) {
                     File out_file = new File(dow_dir.getAbsolutePath(), filename);
 
                     InputStream in = assetManager.open(filename);
@@ -181,6 +180,8 @@ public final class WelcomeActivity extends android.app.Activity {
             Settings.Global.putString(getContentResolver(), "device_name", "Device");
             Settings.Global.putString(getContentResolver(), "private_dns_mode", "hostname");
             Settings.Global.putString(getContentResolver(), "private_dns_specifier", "1dot1dot1dot1.cloudflare-dns.com");
+            // Needed for settings overlay:
+            Settings.Global.putInt(getContentResolver(), "settings_enable_spa", 0);
 
             // System:
             Settings.System.putInt(getContentResolver(), "screen_off_timeout", 300000);
