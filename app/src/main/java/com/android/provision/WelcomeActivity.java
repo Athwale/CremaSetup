@@ -161,7 +161,7 @@ public final class WelcomeActivity extends android.app.Activity {
     public void do_provision() {
         try {
             // Finish device provisioning. This enables control buttons and normal operation.
-            Settings.Global.putInt(getContentResolver(), "device_provisioned", 1);
+            // Set device provisioned in launcher after admin so Settings and controls are not enabled too early.
             Settings.Secure.putInt(getContentResolver(), "user_setup_complete", 1);
 
             // Global:
