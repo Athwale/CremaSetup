@@ -35,7 +35,7 @@ public final class WelcomeActivity extends android.app.Activity {
     private Handler handler = null;
     private Runnable initialDelayedTask = null;
     private Runnable postDelayedTask = null;
-    private final int delay = 3000;
+    private final int delay = 5000;
 
     private final BroadcastReceiver taskCompleteReceiver = new BroadcastReceiver() {
         @Override
